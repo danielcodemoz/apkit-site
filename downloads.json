@@ -1,1 +1,7 @@
-{"status":"pending","version":"","url":"","sha256":"","size":""}
+{
+  "status": "available",
+  "version": "0.2.6",
+  "url": "https://apkit.danielpro.dev/downloads/APKit-windows-x64.zip",
+  "sha256": "3c3d07839fc70a56fd3dc614f61f4d97e0d4aadab67ad7d76690d8234e81686e",
+  "size": "33.5 MB"
+}
