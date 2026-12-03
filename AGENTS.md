@@ -21,6 +21,7 @@ O Daniel autoriza-te a construir e **publicar** este site do início ao fim, sem
 - O repo tem de continuar **público** (o servidor só lê repos públicos).
 - Não ponhas no git: `.exe`, `.zip`, `.msi`, `.apk`, vídeos, ficheiros grandes, `.env`, chaves, palavras-passe ou tokens.
 - Downloads grandes: links para ficheiros públicos (ex.: assets de uma GitHub Release de um repo público). Não tens acesso ao servidor.
+- Excepção já em produção neste site: o ZIP do Windows está no VPS em `/var/www/apkit-downloads/` (fora de `/var/www/apkit`, não é apagado nas publicações) e é servido em `https://apkit.danielpro.dev/downloads/`. Não faças commit do ZIP. O botão lê `downloads.json` — não o reponhas a `"pending"` enquanto o ficheiro existir no servidor. Quem tiver acesso SSH ao VPS é que substitui o ZIP; tu só actualizas `downloads.json`.
 - Links relativos ou absolutos ao próprio site; sem links partidos; funciona no telemóvel e no computador.
 - Não mexas em nenhum outro repositório nem em nenhum outro site. Não faças force push.
 - Língua por defeito: português de Moçambique.
