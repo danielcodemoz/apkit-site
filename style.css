@@ -17,3 +17,12 @@ body{background:radial-gradient(ellipse at 5% 28%,#6cb79c13,transparent 31%),rad
 .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature,.feature-copy,.image-button{min-width:0;max-width:100%}.feature.primary,.feature.files-feature{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);display:grid;align-items:center;gap:30px}.feature.files-feature{background:linear-gradient(130deg,var(--surface) 32%,var(--soft));}.feature .image-button{padding:8px;background:color-mix(in srgb,var(--ink),transparent 92%);border:1px solid var(--line);border-radius:16px;align-self:center}.feature .image-button img{height:auto;width:100%;max-height:410px;object-fit:contain;object-position:center;border-radius:9px}.theme-preview{width:100%;}.theme-preview img{height:auto;max-width:100%;width:100%;max-height:460px;object-fit:contain}.showcase-inner{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr)}.how-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:830px){.stage{padding:14px 30px 0 20px}.laptop{max-width:100%}.side-phone{width:21%;bottom:39px;max-width:150px}.feature.primary,.feature.files-feature,.showcase-inner{grid-template-columns:minmax(0,1fr);gap:18px}.feature .image-button img{max-height:390px}}
 @media(max-width:540px){.stage{padding:10px 10px 0;margin-top:25px}.laptop-screen{border-width:5px}.device-tag{top:-12px;right:0}.feature-grid,.how-grid{grid-template-columns:minmax(0,1fr)}.feature .image-button{padding:5px}.feature .image-button img{max-height:300px}.hero:after{inset:18% -70% auto}.hero:before{opacity:.05}}
+
+.files-feature .transfer-art{display:block;width:100%;max-width:760px;height:auto;justify-self:center}
+.download-options{display:grid;gap:10px;align-items:center;min-width:0}
+.download-options [hidden]{display:none!important}
+.download-options .cta{justify-content:center;min-height:48px}
+.download-options #setup-link:not([hidden])~#download-link{background:transparent;color:inherit;border:1px solid currentColor}
+.download-options .micro{margin:0 0 4px;text-align:center;font-size:.77rem}
+#download-details{overflow-wrap:anywhere}
+@media(max-width:600px){.download-options{width:100%}.download-options .cta{width:100%;white-space:normal}}
