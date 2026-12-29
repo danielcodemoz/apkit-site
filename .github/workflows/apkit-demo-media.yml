@@ -1,0 +1,47 @@
+name: Store approved web media
+on:
+  push:
+    branches: [codex/apkit-demo-loop]
+    paths: ['.github/workflows/apkit-demo-media.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52621102700
+          github-token: ${{ github.token }}
+          pattern: apkit-film-*
+          merge-multiple: true
+          path: gallery
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52620791753
+          github-token: ${{ github.token }}
+          pattern: screens-*
+          path: frames
+      - name: Preview first frames
+        run: |
+          npm install --no-save @napi-rs/canvas@0.1.80
+          for lang in pt en; do
+            node -e "const {createCanvas,loadImage}=require('@napi-rs/canvas');loadImage('frames/screens-$lang/0.png').then(im=>{const c=createCanvas(1280,800);c.getContext('2d').drawImage(im,0,0);require('fs').writeFileSync('cover.webp',c.toBuffer('image/webp',90))})"
+            base64 -w 6000 cover.webp | sed "s/^/POSTER-$lang /"
+          done
+      - name: Store the two MP4s separately from application releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test -s gallery/apkit-pt.mp4
+          test -s gallery/apkit-en.mp4
+          gh release create site-demo-029 gallery/apkit-pt.mp4 gallery/apkit-en.mp4 --target 8b8f1822df60aa4efc492c1759de7ffcfdb1b94f --prerelease --latest=false --title 'APKit · Demonstração do site (PT e EN)' --notes 'Demonstração do APKit com o dispositivo simulado da aplicação. O instalador e a versão portátil estão em https://apkit.danielpro.dev/#download.'
+          for lang in pt en; do
+            curl -fsSL "https://github.com/$GH_REPO/releases/download/site-demo-029/apkit-$lang.mp4" -o "check-$lang.mp4"
+            cmp "gallery/apkit-$lang.mp4" "check-$lang.mp4"
+            echo "Media OK $lang"
+          done
