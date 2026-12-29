@@ -1,0 +1,51 @@
+name: APKit demo capture
+on:
+  push:
+    branches: [codex/apkit-demo-loop]
+    paths: ['.github/apkit-demo/capture.py','.github/workflows/apkit-capture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [pt,en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danielcodemoz/apkit
+          ref: 7a924c31a4f04f11d96b97f36e836127eb1acbc2
+          path: desktop
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare demo
+        run: |
+          curl -fsSI https://apkit.danielpro.dev/ | head -n 1
+          curl -fsS https://apkit.danielpro.dev/ | grep -o 'setup-v0.2.9' | head -n 1
+          python -m pip install -q -r desktop/requirements.txt
+          chmod +x desktop/tests/fake/adb desktop/tests/fake/scrcpy
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.danielpro.mare" android:versionName="1.2.0" android:versionCode="12"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><application android:label="Maré" android:hasCode="false"><activity android:name="android.app.Activity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > AndroidManifest.xml
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          JAR=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          "$AAPT" package -M AndroidManifest.xml -I "$JAR" -F Mare.apk
+      - run: timeout 90 xvfb-run -a -s "-screen 0 1280x800x24 -dpi 96" python -u .github/apkit-demo/capture.py ${{ matrix.lang }}
+      - if: always()
+        run: |
+          cd shots-${{ matrix.lang }}
+          command -v montage || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          montage $(ls *.png | sort -V) -tile 3x -geometry 448x280+1+1 -quality 83 ../sheet.jpg
+          base64 -w 6000 ../sheet.jpg | sed 's/^/REVIEW /'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.lang }}
+          path: shots-${{ matrix.lang }}
+          retention-days: 5
