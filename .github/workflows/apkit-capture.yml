@@ -1,0 +1,72 @@
+name: APKit demo capture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [pt,en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danielcodemoz/apkit
+          ref: 7a924c31a4f04f11d96b97f36e836127eb1acbc2
+          path: desktop
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare demo
+        run: |
+          python -m pip install --disable-pip-version-check -q -r desktop/requirements.txt
+          chmod +x desktop/tests/fake/adb desktop/tests/fake/scrcpy
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.danielpro.mare" android:versionName="1.2.0" android:versionCode="12"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><application android:label="Maré" android:hasCode="false"><activity android:name="android.app.Activity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > AndroidManifest.xml
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          JAR=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          "$AAPT" package -M AndroidManifest.xml -I "$JAR" -F Mare.apk
+      - run: timeout 90 xvfb-run -a -s "-screen 0 1280x800x24 -dpi 96" python -u .github/apkit-demo/capture.py ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.lang }}
+          path: shots-${{ matrix.lang }}
+          retention-days: 5
+  video:
+    needs: record
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [pt,en]
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: screens-${{ matrix.lang }}
+          path: shots
+      - run: npm install --prefix studio --no-save @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
+      - shell: bash
+        run: |
+          cp .github/apkit-demo/render.mjs render.mjs
+          node render.mjs ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apkit-film-${{ matrix.lang }}
+          path: |
+            apkit-*.mp4
+            apkit-*.webp
+            tour-review.jpg
+          retention-days: 5
