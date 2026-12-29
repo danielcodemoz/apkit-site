@@ -37,3 +37,39 @@ body{background:radial-gradient(ellipse at 5% 28%,#6cb79c13,transparent 31%),rad
 @media(min-width:1001px){
   .download-card{grid-template-columns:92px minmax(0,1fr) minmax(244px,28%)}
 }
+
+/* Open Source highlight */
+.oss-chip{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 0;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:.92rem;font-weight:750;box-shadow:0 10px 24px #0c362518;max-width:100%}
+.oss-chip svg{flex:none;color:var(--link)}
+.oss-chip b{color:var(--link);font-size:1.05rem;line-height:1}
+.oss-chip:hover{border-color:var(--brand);color:var(--link)}
+[data-theme=dark] .oss-chip{background:#143639;border-color:#5b8682;box-shadow:0 10px 24px #0005}
+[data-theme=dark] .oss-chip svg,[data-theme=dark] .oss-chip:hover{color:var(--accent)}
+.oss-banner{padding:28px 0 8px}
+.oss-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:28px 30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,var(--soft),var(--surface));box-shadow:var(--shadow)}
+.oss-mark{display:grid;place-items:center;width:68px;height:68px;border-radius:18px;background:var(--brand);color:#fff7e8;flex-shrink:0}
+[data-theme=dark] .oss-mark{background:#1d8279;color:#fff9e9}
+.oss-copy h2{font-size:clamp(1.7rem,3.2vw,2.45rem);margin:8px 0 10px;letter-spacing:-.04em}
+.oss-copy p{max-width:640px}
+.oss-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#127c6d,#06433e);color:#fff;font-weight:750;padding:14px 20px;border-radius:14px;box-shadow:0 12px 28px #07524e32;white-space:nowrap}
+.oss-cta:hover{transform:translateY(-2px);box-shadow:0 16px 35px #07524e50}
+.oss-cta b{font-size:1.25rem;line-height:1}
+[data-theme=dark] .oss-cta{background:linear-gradient(120deg,#ffe17c,#f5b000);color:#12352e}
+.faq-oss{padding-top:8px}
+.faq-oss a,.footer-bottom a{color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.faq-oss a:hover,.footer-bottom a:hover{color:var(--accent)}
+.footer-bottom a{font-size:inherit}
+main.wrap.section a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+main.wrap.section a:hover{color:var(--accent)}
+@media(max-width:980px) and (min-width:831px){nav{gap:16px;font-size:.86rem}}
+@media(max-width:830px){
+  .oss-card{grid-template-columns:auto minmax(0,1fr);padding:22px}
+  .oss-cta{grid-column:1/-1;width:100%}
+}
+@media(max-width:540px){
+  .oss-chip{width:100%;white-space:normal;text-align:center;padding:10px 14px}
+  .oss-banner{padding:20px 0 4px}
+  .oss-card{grid-template-columns:1fr;gap:14px;border-radius:18px;padding:20px}
+  .oss-mark{width:54px;height:54px;border-radius:14px}
+  .oss-copy h2{font-size:1.7rem}
+}
