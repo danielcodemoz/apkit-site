@@ -1,0 +1,77 @@
+name: APKit 0.2.6 - verify and publish Windows setup
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/verify-setup-026.yml']
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Parse PowerShell smoke test
+        shell: powershell
+        run: |
+          $file=Get-Content .github/workflows/verify-setup-026.yml -Raw
+          $script=($file -split 'shell: powershell\s+run: \|\s+')[-1] -split '      - name: Publish only'
+          [void][scriptblock]::Create($script[0])
+  release:
+    needs: syntax
+    if: github.ref == 'refs/heads/main' && github.repository == 'danielcodemoz/apkit-site'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch fixed draft asset and verify SHA-256
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/502024499 --jq .draft)" = true
+          gh api -H "Accept: application/octet-stream" repos/$GITHUB_REPOSITORY/releases/assets/963579968 > Setup.exe
+          echo 'b68167a9b4dd72eda9940fc736b42abf55b8fe46599aa8da4f7635b9d2d8c680  Setup.exe' | sha256sum -c -
+      - name: Test actual setup engine, online and offline, on Windows
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $setup=[Reflection.Assembly]::LoadFile((Resolve-Path .\Setup.exe).Path)
+          $method=$setup.GetType('Payload',$true).GetMethod('Run',[Reflection.BindingFlags]'Static,NonPublic')
+          function Invoke-SetupTest([string[]]$Arguments,[int]$Expected) {
+            $code=$method.Invoke($null,(,[object]$Arguments))
+            if ($code -ne $Expected) { throw "Unexpected setup result $code ($($Arguments[0]))" }
+          }
+          $parent=Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString('N'))
+          New-Item -Path $parent -ItemType Directory | Out-Null
+          $target=Join-Path $parent 'APKit Test'
+          $zip=Join-Path $parent 'APKit-windows-x64.zip'
+          Invoke-SetupTest -Arguments @('install',$target,$parent) -Expected 0
+          foreach ($file in @('APKit.exe','APKit.ico','scrcpy/adb.exe','scrcpy/scrcpy.exe','scrcpy/scrcpy-server','NOTICE')) {
+            if (!(Test-Path -LiteralPath "$target/$file" -PathType Leaf)) { throw "Missing $file" }
+          }
+          Copy-Item "$target/APKit-0.2.6.zip" $zip
+          if ((Get-FileHash $zip).Hash -ne '3c3d07839fc70a56fd3dc614f61f4d97e0d4aadab67ad7d76690d8234e81686e') { throw 'Unexpected ZIP' }
+          Invoke-SetupTest -Arguments @('install',$target,$parent) -Expected 2
+          'user' | Set-Content "$target/keep.txt"
+          'edited' | Add-Content "$target/NOTICE"
+          Invoke-SetupTest -Arguments @('remove',$target) -Expected 0
+          if ((Test-Path "$target/APKit.exe") -or !(Test-Path "$target/NOTICE") -or !(Test-Path "$target/keep.txt")) { throw 'Uninstall check failed' }
+          Invoke-SetupTest -Arguments @('install',"$parent/offline",$parent) -Expected 0
+          Invoke-SetupTest -Arguments @('remove',"$parent/offline") -Expected 0
+          'invalid' | Set-Content $zip
+          Invoke-SetupTest -Arguments @('install',"$parent/reject",$parent) -Expected 3
+          if (Test-Path "$parent/reject") { throw 'Accepted changed ZIP' }
+      - name: Publish only the verified draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/$GITHUB_REPOSITORY/releases/502024499 | jq -e '.draft and (.assets|length)==1 and .assets[0].id==963579968 and .assets[0].name=="APKit-0.2.6-Setup-x64.exe" and .assets[0].digest=="sha256:b68167a9b4dd72eda9940fc736b42abf55b8fe46599aa8da4f7635b9d2d8c680"' > /dev/null
+          gh api -X PATCH repos/$GITHUB_REPOSITORY/releases/502024499 -f tag_name=setup-v0.2.6 -f target_commitish="$GITHUB_SHA" -F draft=false --jq .html_url
+          curl -fLsS --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/setup-v0.2.6/APKit-0.2.6-Setup-x64.exe" -o published.exe
+          cmp Setup.exe published.exe
