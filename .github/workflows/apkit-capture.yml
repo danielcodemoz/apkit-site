@@ -31,7 +31,7 @@ jobs:
         run: |
           curl -fsSI https://apkit.danielpro.dev/ | head -n 1
           curl -fsS https://apkit.danielpro.dev/ | grep -o 'setup-v0.2.9' | head -n 1
-          python -m pip install -q -r desktop/requirements.txt
+          python -m pip install --disable-pip-version-check -q -r desktop/requirements.txt
           chmod +x desktop/tests/fake/adb desktop/tests/fake/scrcpy
           echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.danielpro.mare" android:versionName="1.2.0" android:versionCode="12"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><application android:label="Maré" android:hasCode="false"><activity android:name="android.app.Activity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > AndroidManifest.xml
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
@@ -41,8 +41,8 @@ jobs:
       - if: always()
         run: |
           cd shots-${{ matrix.lang }}
-          command -v montage || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
-          montage $(ls *.png | sort -V) -tile 3x -geometry 448x280+1+1 -quality 83 ../sheet.jpg
+          npm install --silent --no-save @napi-rs/canvas@0.1.80 --prefix ../review
+          node -e "const {createCanvas,loadImage}=require('../review/node_modules/@napi-rs/canvas'); (async()=>{const c=createCanvas(1170,1220),x=c.getContext('2d');for(const [i,n] of [0,2,4,7,13,14,16,18,19,20].entries())x.drawImage(await loadImage(n+'.png'),0,0,1280,530,i%2*585,Math.floor(i/2)*244,585,242);require('fs').writeFileSync('../sheet.jpg',c.toBuffer('image/jpeg',85))})()"
           base64 -w 6000 ../sheet.jpg | sed 's/^/REVIEW /'
       - uses: actions/upload-artifact@v4
         with:

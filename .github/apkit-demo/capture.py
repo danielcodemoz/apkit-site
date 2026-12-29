@@ -33,6 +33,12 @@ def wait(t=.22, until=None):
     if until and not until(): raise AssertionError('timeout at '+app.page)
 def snap(t):
     wait(.15)
+    # Xvfb has no window manager. Keep idle Tk option lists behind the root.
+    if t != 14.55:
+        app.lift()
+        app.update()
+        app.tk.call('raise', '.')
+        app.update_idletasks()
     assert app.winfo_width() == 1280
     file=str(len(frames))+'.png'
     ImageGrab.grab(bbox=(0,0,1280,800), xdisplay='').save(out/file)
@@ -54,6 +60,7 @@ def state():
     try: return json.loads((data/'phone/state.json').read_text())
     except (OSError,ValueError): return {}
 wait(.7)
+app.overrideredirect(True)
 app.geometry('1280x800+0+0')
 wait(18,lambda: app.device_ready and app.dev_info)
 app.flush_deferred()
@@ -86,15 +93,22 @@ for i,ch in enumerate('Sync'):
     snap(12.23+i*.16)
 reports=[]
 app.saved_dialog=lambda title,path: reports.append(Path(path))
+app.lift()
 tap(14.47,app.exp_btn)
 snap(14.55)
+menu=app._menus[-1]
+clicks.append([15.51, min(1110,app.exp_btn.winfo_rootx()+67),app.exp_btn.winfo_rooty()+62])
 app.close_popups()
 app.export_errors_txt()
 assert reports and 'Sync' in reports[0].read_text(encoding='utf-8') and 'GPS' not in reports[0].read_text(encoding='utf-8')
+snap(15.62)
 print('Install, launch and filtered report OK')
 tab(16.3,'files')
 wait(6,lambda: bool(app.fitems))
 snap(16.65)
+folder=next(i for i in app.tree.get_children() if app.tree.item(i,'text').strip()=='Download')
+x,y,w,h=app.tree.bbox(folder)
+clicks.append([18.24, app.tree.winfo_rootx()+x+75,app.tree.winfo_rooty()+y+h//2])
 app.files_load('/sdcard/Download')
 wait(.85)
 snap(18.4)
