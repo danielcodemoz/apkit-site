@@ -16,10 +16,7 @@ page.on('response',r=>{if(r.request().resourceType()==='media')console.log('medi
 page.on('requestfailed', r=>{if(r.resourceType()==='media')console.log('request',new URL(r.url()).hostname,r.failure()?.errorText)})
 page.on('console',m=>{if(m.text().includes('Content Security Policy')) console.log('CSP',m.text().split('?')[0].slice(0,190))})
 async function shot(name){
-  const data=await page.screenshot({path:'preview-'+name+'.jpg',type:'jpeg',quality:82})
-  if(live) return
-  console.log('SHOT '+name)
-  for(const part of data.toString('base64').match(/.{1,6000}/g))console.log('FRAME '+part)
+  await page.screenshot({path:'preview-'+name+'.jpg',type:'jpeg',quality:82})
 }
 try {
   if(live) {
@@ -41,6 +38,7 @@ try {
   await checkLinks()
   await page.evaluate(()=>document.fonts.ready)
   await shot('intro')
+  assert.equal(await page.locator('.tour-chapters button').count(),5)
   await page.locator('.tour-jump').click()
   await centre()
   await wait(()=>{const v=document.querySelector('#apkit-film');return !v.paused && v.currentTime>.2 && v.videoWidth===1280})
@@ -81,6 +79,11 @@ try {
   await page.waitForTimeout(1200)
   await centre()
   await shot('mobile')
+  await page.locator('.tour-full').click()
+  await wait(()=>!!document.fullscreenElement)
+  await page.locator('.tour-full').click()
+  await wait(()=>!document.fullscreenElement)
+  console.log('Mobile fullscreen OK')
   console.log('EN video, visibility and responsive layout OK')
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.reload({waitUntil:'domcontentloaded'})

@@ -14,6 +14,7 @@
 .tour-chapters b{border-radius:50%;background:var(--surface);width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}
 .tour-chapters small{margin-left:auto;opacity:.88}
 .tour-chapters button:hover{border-color:var(--link)}
+[data-theme=dark] .tour-chapters button[aria-current]{border-color:#ffce51}
 .tour-chapters button[aria-current]{background:#084943;color:white;box-shadow:0 6px 18px #083e3822}
 .tour-chapters button[aria-current] b{background:#ffce51;color:#12352e}
 .tour-player{min-width:0;background:#092e2d;box-shadow:0 24px 50px #052f3233,0 0 0 1px #76af9a66,0 0 0 7px #ffffff40;border:6px solid #092e2d;border-radius:20px;color:#fffdf7}
@@ -39,7 +40,12 @@
   .tour-chapters{grid-row:5;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
   #tour-title{margin:0}
   .tour-info{margin:-6px 0 9px}
-  #demonstracao::after{top:27%;left:-15%;width:130vw;height:63vw}
+  #demonstracao::after{display:none}
+  #demonstracao::before{mask-image:radial-gradient(ellipse 90% 35% at 50% 44%,black 30%,transparent)}
+  .tour-player{position:relative;isolation:isolate}
+  .tour-player:not(:fullscreen)::before{content:'';position:absolute;inset:8% -13%;transform:rotate(-13deg);border:2px solid var(--gold);border-radius:50%;opacity:.42;pointer-events:none;z-index:-1}
+  .tour-player:not(:fullscreen)::after{content:'';position:absolute;inset:0;background:#092e2d;pointer-events:none;border-radius:13px;z-index:-1}
+  .tour-controls button,.tour-chapters button{touch-action:manipulation}
 }
 @media(max-width:650px){
   .tour-jump{margin-inline-end:0}
