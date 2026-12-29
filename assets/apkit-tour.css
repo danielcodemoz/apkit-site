@@ -42,9 +42,6 @@
   .tour-info{margin:-6px 0 9px}
   #demonstracao::after{display:none}
   #demonstracao::before{mask-image:radial-gradient(ellipse 90% 35% at 50% 44%,black 30%,transparent)}
-  .tour-player{position:relative;isolation:isolate}
-  .tour-player:not(:fullscreen)::before{content:'';position:absolute;inset:8% -13%;transform:rotate(-13deg);border:2px solid var(--gold);border-radius:50%;opacity:.42;pointer-events:none;z-index:-1}
-  .tour-player:not(:fullscreen)::after{content:'';position:absolute;inset:0;background:#092e2d;pointer-events:none;border-radius:13px;z-index:-1}
   .tour-controls button,.tour-chapters button{touch-action:manipulation}
 }
 @media(max-width:650px){
