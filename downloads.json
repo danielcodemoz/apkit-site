@@ -1,7 +1,7 @@
 {
   "status": "available",
-  "version": "0.2.7",
-  "url": "https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.7/APKit-0.2.7-Windows-x64.zip",
-  "sha256": "e726f7e0dc0d2c9e6b0c5113cd3ed1be3dc01819a3fd1520b76751003412f401",
+  "version": "0.2.8",
+  "url": "https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.8/APKit-0.2.8-Windows-x64.zip",
+  "sha256": "2a7e9cc74ee83b006192714182738107842ef9e47fbd83f048f03922647f6fe8",
   "size": "33.6 MiB"
 }
