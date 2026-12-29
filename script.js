@@ -11,16 +11,3 @@
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){doc.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(x=>io.observe(x));let queued=false;function render(){const y=Math.max(0,Math.min(window.scrollY,650));$('#stage').style.setProperty('--float',(-y*.04)+'px');$('#stage').style.setProperty('--phone-float',(-y*.11)+'px');$('#stage').style.setProperty('--tilt',Math.min(y*.007,4)+'deg');queued=false}window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(render)}},{passive:true});render()}
  fetch('downloads.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('not available');return r.json()}).then(d=>{if(d.status!=='available'||!d.url||!/^https:\/\//.test(d.url)||!/^([a-f0-9]{64})$/i.test(d.sha256))return;const btn=$('#download-link');btn.href=d.url;const release=$('#release-version');if(release)release.textContent='v'+d.version;btn.removeAttribute('aria-disabled');const text=btn.querySelector('span');text.dataset.pt='Descarregar ZIP';text.dataset.en='Download ZIP';const detail=$('#download-details');detail.dataset.pt='v'+d.version+' · ZIP '+d.size+' · SHA-256: '+d.sha256;detail.dataset.en=detail.dataset.pt;applyLang()}).catch(()=>{});
 })();
-
-// Never replace the working ZIP with an unavailable installer.
-(async () => {
-  const link = document.getElementById('setup-link');
-  if (!link) return;
-  try {
-    const response = await fetch(link.href, {method:'HEAD', cache:'no-store', redirect:'error'});
-    if (response.ok && !/text\/html/i.test(response.headers.get('content-type') || '') && Number(response.headers.get('content-length')) > 4096) {
-      link.hidden = false;
-      document.getElementById('setup-note').hidden = false;
-    }
-  } catch { /* Portable release is always available. */ }
-})();
