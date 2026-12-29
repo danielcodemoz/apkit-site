@@ -4,27 +4,21 @@ Site oficial do APKit: https://apkit.danielpro.dev
 
 Repositório estático (HTML/CSS/JS). Cada merge em `main` é publicado automaticamente para `/var/www/apkit` no VPS (não alterar outros sites).
 
-## Download do Windows ZIP
+## Downloads para Windows x64
 
-O instalador **não está neste repositório**. Não fazer commit de `.zip`, `.exe` nem outros ficheiros grandes. O ZIP vive no servidor, **fora** da árvore de deploy, para não ser apagado quando o site é actualizado:
+Os [pacotes da versão 0.2.7](https://github.com/danielcodemoz/apkit-site/releases/tag/setup-v0.2.7) ficam nos anexos da versão pública. Não incluir binários no histórico Git. O EXE funciona offline. O ZIP deve ser extraído integralmente.
 
-- Pasta persistente no VPS: `/var/www/apkit-downloads/` (à parte de `/var/www/apkit`)
-- URL estável: https://apkit.danielpro.dev/downloads/APKit-windows-x64.zip
-- URL versionado (v0.2.6): https://apkit.danielpro.dev/downloads/APKit-windows-x64-v0.2.6.zip
-- O nginx (`location ^~ /downloads/`) aponta para essa pasta, com listagem de directório desligada (`autoindex off`)
+- [Instalador](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.7/APKit-0.2.7-Setup-x64.exe) · SHA-256 `505295151f5eeb15085ac8728fec3d4b8fdc3b3154726c747677123068ab1ff3`
+- [ZIP portátil](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.7/APKit-0.2.7-Windows-x64.zip) · SHA-256 `e726f7e0dc0d2c9e6b0c5113cd3ed1be3dc01819a3fd1520b76751003412f401`
 
-O botão de download no site lê `downloads.json` (raiz do repo). O botão só fica activo quando `status` é `"available"`, `url` começa por `https://` e `sha256` tem 64 caracteres hexadecimais.
+O ZIP anterior continua em `/var/www/apkit-downloads/` no VPS. Manter https://apkit.danielpro.dev/downloads/APKit-windows-x64.zip compatível com o instalador 0.2.6, que verifica o seu hash.
 
-Versão actual: **v0.2.6** · 33.5 MB · SHA-256 `3c3d07839fc70a56fd3dc614f61f4d97e0d4aadab67ad7d76690d8234e81686e`.
+### Actualização
 
-### Como publicar uma versão nova
-
-1. Copiar `APKit-windows-x64-vX.Y.Z.zip` para `/var/www/apkit-downloads/` (permissões `644`, legível pelo nginx).
-2. Actualizar o atalho estável `APKit-windows-x64.zip` para apontar para o ZIP novo.
-3. Actualizar `downloads.json` neste repositório (`status`, `version`, `url`, `sha256`, `size`) e fazer merge para `main`.
-4. Verificar de forma anónima: `curl -sI` (HTTP 200, `Content-Length` e `Content-Type: application/zip`) e o SHA-256 da descarga.
-
-Não repor `downloads.json` para `"pending"` enquanto o ficheiro existir no servidor.
+1. Publicar os dois ficheiros verificados numa nova versão do GitHub Releases.
+2. Comparar os dois tamanhos e SHA-256 com os ficheiros locais.
+3. Actualizar os links e metadados em `index.html` e `downloads.json` por PR. Manter `status` como `available`, URL HTTPS e SHA-256 do ZIP.
+4. Confirmar os links do site, em português e inglês, após a publicação.
 
 ## Publicação do site
 
