@@ -73,7 +73,7 @@ for(let f=0;f<780;f++){
     c.fillStyle='#ffce51';c.beginPath();c.arc(36,39,10,0,Math.PI*2);c.fill()
     c.fillStyle='#fffdf6';c.textBaseline='middle';c.fillText(label,59,37);c.restore()
   }
-  if(f===21)writeFileSync(name+'.webp',canvas.toBuffer('image/webp',88))
+  if(f===0)writeFileSync(name+'.webp',canvas.toBuffer('image/webp',90))
   if([21,58,112,162,239,355,393,447,554,628,695,750].includes(f)){
     grid.drawImage(canvas,k%3*432,Math.floor(k/3)*270,432,270);k++
   }

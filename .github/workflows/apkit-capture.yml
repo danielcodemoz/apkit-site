@@ -1,8 +1,5 @@
 name: APKit demo capture
 on:
-  push:
-    branches: [codex/apkit-demo-loop]
-    paths: ['.github/apkit-demo/capture.py','.github/workflows/apkit-capture.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,8 +26,6 @@ jobs:
           python-version: '3.12'
       - name: Prepare demo
         run: |
-          curl -fsSI https://apkit.danielpro.dev/ | head -n 1
-          curl -fsS https://apkit.danielpro.dev/ | grep -o 'setup-v0.2.9' | head -n 1
           python -m pip install --disable-pip-version-check -q -r desktop/requirements.txt
           chmod +x desktop/tests/fake/adb desktop/tests/fake/scrcpy
           echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.danielpro.mare" android:versionName="1.2.0" android:versionCode="12"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><application android:label="Maré" android:hasCode="false"><activity android:name="android.app.Activity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > AndroidManifest.xml
@@ -38,14 +33,40 @@ jobs:
           JAR=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
           "$AAPT" package -M AndroidManifest.xml -I "$JAR" -F Mare.apk
       - run: timeout 90 xvfb-run -a -s "-screen 0 1280x800x24 -dpi 96" python -u .github/apkit-demo/capture.py ${{ matrix.lang }}
-      - if: always()
-        run: |
-          cd shots-${{ matrix.lang }}
-          npm install --silent --no-save @napi-rs/canvas@0.1.80 --prefix ../review
-          node -e "const {createCanvas,loadImage}=require('../review/node_modules/@napi-rs/canvas'); (async()=>{const c=createCanvas(1170,1220),x=c.getContext('2d');for(const [i,n] of [0,2,4,7,13,14,16,18,19,20].entries())x.drawImage(await loadImage(n+'.png'),0,0,1280,530,i%2*585,Math.floor(i/2)*244,585,242);require('fs').writeFileSync('../sheet.jpg',c.toBuffer('image/jpeg',85))})()"
-          base64 -w 6000 ../sheet.jpg | sed 's/^/REVIEW /'
       - uses: actions/upload-artifact@v4
         with:
           name: screens-${{ matrix.lang }}
           path: shots-${{ matrix.lang }}
+          retention-days: 5
+  video:
+    needs: record
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [pt,en]
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: screens-${{ matrix.lang }}
+          path: shots
+      - run: npm install --prefix studio --no-save @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
+      - shell: bash
+        run: |
+          cp .github/apkit-demo/render.mjs render.mjs
+          node render.mjs ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apkit-film-${{ matrix.lang }}
+          path: |
+            apkit-*.mp4
+            apkit-*.webp
+            tour-review.jpg
           retention-days: 5
