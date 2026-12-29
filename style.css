@@ -26,3 +26,14 @@ body{background:radial-gradient(ellipse at 5% 28%,#6cb79c13,transparent 31%),rad
 .download-options .micro{margin:0 0 4px;text-align:center;font-size:.77rem}
 #download-details{overflow-wrap:anywhere}
 @media(max-width:600px){.download-options{width:100%}.download-options .cta{width:100%;white-space:normal}}
+
+.download-card .download-options .cta{grid-column:1;width:100%;padding:13px 18px;min-height:52px}
+.download-card .download-options .micro{justify-content:center}
+.download-card #download-details{overflow-wrap:anywhere}
+@media(min-width:541px) and (max-width:1000px){
+  .download-card{grid-template-columns:70px minmax(0,1fr);padding:25px}
+  .download-card .download-options{grid-column:2;max-width:350px;width:100%}
+}
+@media(min-width:1001px){
+  .download-card{grid-template-columns:92px minmax(0,1fr) minmax(244px,28%)}
+}
