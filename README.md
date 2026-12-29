@@ -6,10 +6,10 @@ Repositório estático (HTML/CSS/JS). Cada merge em `main` é publicado automati
 
 ## Downloads para Windows x64
 
-Os [pacotes da versão 0.2.8](https://github.com/danielcodemoz/apkit-site/releases/tag/setup-v0.2.8) ficam nos anexos da versão pública. Não incluir binários no histórico Git. O EXE funciona offline. O ZIP deve ser extraído integralmente.
+Os [pacotes da versão 0.2.9](https://github.com/danielcodemoz/apkit-site/releases/tag/setup-v0.2.9) ficam nos anexos da versão pública. Não incluir binários no histórico Git. O EXE funciona offline. O ZIP deve ser extraído integralmente.
 
-- [Instalador](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.8/APKit-0.2.8-Setup-x64.exe) · SHA-256 `eb95ff45b2149cc8a80d4c080cad64374551b131dc4680b9bcbab0b78a9e5f0b`
-- [ZIP portátil](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.8/APKit-0.2.8-Windows-x64.zip) · SHA-256 `2a7e9cc74ee83b006192714182738107842ef9e47fbd83f048f03922647f6fe8`
+- [Instalador](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.9/APKit-0.2.9-Setup-x64.exe) · SHA-256 `cffb02719776d9c8a6a205aad40485eea151aae6cb327c28c01e35045deb18ad`
+- [ZIP portátil](https://github.com/danielcodemoz/apkit-site/releases/download/setup-v0.2.9/APKit-0.2.9-Windows-x64.zip) · SHA-256 `0d214db0cb5dd71f7c9559b61fb16c127be90e0bb95ea0e438eea6a3d263b517`
 
 O ZIP anterior continua em `/var/www/apkit-downloads/` no VPS. Manter https://apkit.danielpro.dev/downloads/APKit-windows-x64.zip compatível com o instalador 0.2.6, que verifica o seu hash.
 
